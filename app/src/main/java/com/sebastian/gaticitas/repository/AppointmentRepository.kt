@@ -1,14 +1,14 @@
 package com.sebastian.gaticitas.repository
 
+import com.google.type.DateTime
 import com.sebastian.gaticitas.domain.model.Appointment
-import java.time.LocalDateTime
+import kotlinx.coroutines.flow.Flow
 
 interface AppointmentRepository {
-    suspend fun getAppointments(): List<Appointment>
+    fun getAppointments(): Flow<List<Appointment>>
+    fun getAppointmentsByDateTime(dateTime: DateTime): Flow<List<Appointment>>
+    fun getAppointmentsByClientName(name: String): Flow<List<Appointment>>
     suspend fun getAppointmentById(id: Long): Appointment?
-    suspend fun getAppointmentsByDateTime(dateTime: LocalDateTime): List<Appointment>
-    suspend fun getAppointmentsByClientName(name: String): List<Appointment>
-    suspend fun editAppointment(appointment: Appointment)
-    suspend fun saveAppointment(appointment: Appointment)
+    suspend fun upsertAppointment(appointment: Appointment)
     suspend fun deleteAppointment(appointment: Appointment)
 }
