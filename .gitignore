@@ -19,8 +19,8 @@ app/build/
 captures/
 .externalNativeBuild/
 .cxx/
-\*.jks
-\*.keystore
+*.jks
+*.keystore
 google-services.json
-.DS\_Store
 Thumbs.db
+CLAUDE.md
