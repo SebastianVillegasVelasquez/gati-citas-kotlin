@@ -8,9 +8,16 @@ interface AppointmentRepository {
     fun getAppointments(): Flow<List<Appointment>>
 
     /** Appointments with startDateTime in [from, to): `from` inclusive, `to` exclusive. */
-    fun getAppointmentsBetween(from: LocalDateTime, to: LocalDateTime): Flow<List<Appointment>>
+    fun getAppointmentsBetween(
+        from: LocalDateTime,
+        to: LocalDateTime,
+    ): Flow<List<Appointment>>
+
     fun getAppointmentsByClientName(name: String): Flow<List<Appointment>>
+
     suspend fun getAppointmentById(id: Long): Appointment?
+
     suspend fun upsertAppointment(appointment: Appointment)
+
     suspend fun deleteAppointment(appointment: Appointment)
 }

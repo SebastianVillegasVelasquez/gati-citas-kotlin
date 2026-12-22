@@ -33,7 +33,10 @@ interface AppointmentDao {
             "WHERE a.startEpochSeconds >= :fromEpochSeconds AND a.startEpochSeconds < :toEpochSeconds " +
             "ORDER BY a.startEpochSeconds",
     )
-    fun observeBetween(fromEpochSeconds: Long, toEpochSeconds: Long): Flow<List<AppointmentRow>>
+    fun observeBetween(
+        fromEpochSeconds: Long,
+        toEpochSeconds: Long,
+    ): Flow<List<AppointmentRow>>
 
     @Query("$APPOINTMENT_ROW_SELECT WHERE c.name LIKE '%' || :name || '%' ORDER BY a.startEpochSeconds")
     fun observeByClientName(name: String): Flow<List<AppointmentRow>>

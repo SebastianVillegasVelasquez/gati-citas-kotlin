@@ -11,7 +11,6 @@ import java.time.Duration
 import java.time.LocalDateTime
 
 class AppointmentConflictDetectorTest {
-
     private val client = Client(id = 1, name = "Ana")
     private val day = LocalDateTime.of(2026, 12, 15, 0, 0)
 
@@ -117,11 +116,12 @@ class AppointmentConflictDetectorTest {
         val candidate = appointment(id = 1, hour = 11, minute = 20)
         val other = appointment(id = 2, hour = 10)
 
-        val result = AppointmentConflictDetector.findConflicts(
-            candidate,
-            listOf(other),
-            minGap = Duration.ofMinutes(30),
-        )
+        val result =
+            AppointmentConflictDetector.findConflicts(
+                candidate,
+                listOf(other),
+                minGap = Duration.ofMinutes(30),
+            )
 
         assertEquals(ConflictType.TOO_CLOSE, result.single().type)
     }

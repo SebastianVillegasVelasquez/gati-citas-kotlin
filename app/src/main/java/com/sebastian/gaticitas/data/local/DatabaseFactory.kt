@@ -9,11 +9,11 @@ object DatabaseFactory {
 
     fun create(context: Context): AppDatabase {
         val appContext = context.applicationContext
-        return Room.databaseBuilder<AppDatabase>(
-            context = appContext,
-            name = appContext.getDatabasePath(DATABASE_NAME).absolutePath,
-        )
-            .setDriver(BundledSQLiteDriver())
+        return Room
+            .databaseBuilder<AppDatabase>(
+                context = appContext,
+                name = appContext.getDatabasePath(DATABASE_NAME).absolutePath,
+            ).setDriver(BundledSQLiteDriver())
             .build()
     }
 }

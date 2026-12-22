@@ -17,20 +17,22 @@ internal fun Long.toLocalDateTime(): LocalDateTime = LocalDateTime.ofEpochSecond
 
 internal fun Client.toEntity() = ClientEntity(id = id, name = name, phone = phone)
 
-internal fun Appointment.toEntity(clientId: Long) = AppointmentEntity(
-    id = id,
-    clientId = clientId,
-    service = service,
-    startEpochSeconds = startDateTime.toEpochSeconds(),
-    durationMinutes = durationMinutes,
-    status = status.name,
-)
+internal fun Appointment.toEntity(clientId: Long) =
+    AppointmentEntity(
+        id = id,
+        clientId = clientId,
+        service = service,
+        startEpochSeconds = startDateTime.toEpochSeconds(),
+        durationMinutes = durationMinutes,
+        status = status.name,
+    )
 
-internal fun AppointmentRow.toDomain() = Appointment(
-    id = id,
-    client = Client(id = clientId, name = clientName, phone = clientPhone),
-    service = service,
-    startDateTime = startEpochSeconds.toLocalDateTime(),
-    durationMinutes = durationMinutes,
-    status = AppointmentStatus.valueOf(status),
-)
+internal fun AppointmentRow.toDomain() =
+    Appointment(
+        id = id,
+        client = Client(id = clientId, name = clientName, phone = clientPhone),
+        service = service,
+        startDateTime = startEpochSeconds.toLocalDateTime(),
+        durationMinutes = durationMinutes,
+        status = AppointmentStatus.valueOf(status),
+    )
