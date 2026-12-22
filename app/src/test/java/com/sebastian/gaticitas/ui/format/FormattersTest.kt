@@ -50,6 +50,22 @@ class FormattersTest {
     }
 
     @Test
+    fun `time range shares the period when both ends match`() {
+        assertEquals(
+            "Hoy, de 2:30 a 3:30${nbsp}p.${nbsp}m.",
+            formatWhenRange(today, LocalTime.of(14, 30), LocalTime.of(15, 30), today),
+        )
+    }
+
+    @Test
+    fun `time range writes both periods when they differ`() {
+        assertEquals(
+            "Mañana, de 11:30${nbsp}a.${nbsp}m. a 12:30${nbsp}p.${nbsp}m.",
+            formatWhenRange(today.plusDays(1), LocalTime.of(11, 30), LocalTime.of(12, 30), today),
+        )
+    }
+
+    @Test
     fun `day and time uses la for one o clock and las otherwise`() {
         assertEquals("Hoy a las 12:00${nbsp}p.${nbsp}m.", formatDayAndTime(today, LocalTime.NOON, today))
         assertEquals("Ayer a la 1:00${nbsp}p.${nbsp}m.", formatDayAndTime(today.minusDays(1), LocalTime.of(13, 0), today))
