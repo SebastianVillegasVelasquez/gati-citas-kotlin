@@ -1,3 +1,47 @@
 <resources>
     <string name="app_name">GatiCitas</string>
+
+    <string name="agenda_count_none">Sin citas</string>
+    <string name="agenda_count_one">1 cita</string>
+    <string name="agenda_count_many">%1$d citas</string>
+    <string name="agenda_loading">Abriendo la agenda</string>
+    <string name="agenda_section_later">Después</string>
+    <string name="agenda_section_earlier">Más temprano</string>
+    <string name="agenda_new_appointment">Nueva cita</string>
+    <string name="agenda_previous_day">Día anterior</string>
+    <string name="agenda_next_day">Día siguiente</string>
+    <string name="agenda_pick_date">Elegir fecha</string>
+    <string name="agenda_pick_date_confirm">Ver ese día</string>
+    <string name="agenda_pick_date_dismiss">Volver</string>
+
+    <string name="empty_title">Día libre</string>
+    <string name="empty_body_today">Todavía no hay citas para hoy</string>
+    <string name="empty_body_tomorrow">Todavía no hay citas para mañana</string>
+    <string name="empty_body_yesterday">Todavía no hay citas de ayer</string>
+    <string name="empty_body_other">Todavía no hay citas ese día</string>
+
+    <string name="error_title">No se pudo abrir la agenda</string>
+    <string name="error_body">Inténtalo otra vez. Si sigue igual, avísale a Sebastián antes de borrar la app.</string>
+    <string name="error_retry">Intentar otra vez</string>
+
+    <string name="next_label">Próxima cita</string>
+    <string name="next_label_in_minutes">Próxima, en %1$d min</string>
+    <string name="next_call">Llamar a %1$s</string>
+    <string name="next_accessibility">Próxima cita, %1$s, %2$s, %3$s, %4$s</string>
+
+    <string name="status_pending">Pendiente</string>
+    <string name="status_confirmed">Confirmada</string>
+    <string name="status_completed">Completada</string>
+    <string name="status_cancelled">Cancelada</string>
+
+    <string name="review_question">¿Se hizo esta cita?</string>
+    <string name="review_done">Sí, se hizo</string>
+    <string name="review_cancelled">Se canceló</string>
+    <string name="review_strip">%1$d citas por revisar</string>
+    <string name="review_screen_title">Por revisar</string>
+    <string name="review_screen_intro">Estas citas ya pasaron.\n¿Qué pasó con ellas?</string>
+    <string name="review_back">Volver</string>
+    <string name="review_undo_done">Cita marcada como completada</string>
+    <string name="review_undo_cancelled">Cita marcada como cancelada</string>
+    <string name="review_undo_action">Deshacer</string>
 </resources>
