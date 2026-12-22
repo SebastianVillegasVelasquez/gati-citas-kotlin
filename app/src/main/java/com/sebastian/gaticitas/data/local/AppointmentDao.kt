@@ -20,7 +20,7 @@ interface AppointmentDao {
     suspend fun insert(appointment: AppointmentEntity): Long
 
     @Update
-    suspend fun update(appointment: AppointmentEntity)
+    suspend fun update(appointment: AppointmentEntity): Int
 
     @Query("DELETE FROM appointments WHERE id = :id")
     suspend fun deleteById(id: Long)
@@ -43,4 +43,7 @@ interface AppointmentDao {
 
     @Query("$APPOINTMENT_ROW_SELECT WHERE a.id = :id")
     suspend fun findById(id: Long): AppointmentRow?
+
+    @Query("$APPOINTMENT_ROW_SELECT WHERE a.id = :id")
+    fun observeById(id: Long): Flow<AppointmentRow?>
 }

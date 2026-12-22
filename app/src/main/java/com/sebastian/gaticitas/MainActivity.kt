@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.sebastian.gaticitas.ui.agenda.AgendaRoute
+import com.sebastian.gaticitas.ui.AppRoot
 import com.sebastian.gaticitas.ui.agenda.AgendaViewModel
 import com.sebastian.gaticitas.ui.theme.GatiCitasTheme
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GatiCitasTheme {
-                AgendaRoute(viewModel(factory = AgendaViewModel.Factory))
+                AppRoot(agendaViewModel = viewModel(factory = AgendaViewModel.Factory))
             }
         }
     }

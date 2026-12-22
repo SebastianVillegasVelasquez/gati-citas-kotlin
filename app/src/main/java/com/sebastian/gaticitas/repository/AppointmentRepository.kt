@@ -17,6 +17,9 @@ interface AppointmentRepository {
 
     suspend fun getAppointmentById(id: Long): Appointment?
 
+    /** Emits null once the appointment no longer exists. */
+    fun observeAppointment(id: Long): Flow<Appointment?>
+
     suspend fun upsertAppointment(appointment: Appointment)
 
     suspend fun deleteAppointment(appointment: Appointment)

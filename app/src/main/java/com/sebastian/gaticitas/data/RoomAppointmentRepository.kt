@@ -29,6 +29,8 @@ class RoomAppointmentRepository(
 
     override suspend fun getAppointmentById(id: Long): Appointment? = appointmentDao.findById(id)?.toDomain()
 
+    override fun observeAppointment(id: Long): Flow<Appointment?> = appointmentDao.observeById(id).map { it?.toDomain() }
+
     // Client and appointment are written in one transaction: a crash between the two
     // writes must never leave a client row without its appointment.
     override suspend fun upsertAppointment(appointment: Appointment) {
@@ -43,7 +45,8 @@ class RoomAppointmentRepository(
                 }
 
             val entity = appointment.toEntity(clientId)
-            if (appointment.id == NEW_ID) appointmentDao.insert(entity) else appointmentDao.update(entity)
+            // An id that no longer exists means it was deleted: re-insert it with the same id (undo).
+            if (appointment.id == NEW_ID || appointmentDao.update(entity) == 0) appointmentDao.insert(entity)
         }
     }
 

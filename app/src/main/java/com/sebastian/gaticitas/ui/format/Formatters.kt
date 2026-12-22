@@ -52,6 +52,34 @@ fun formatDayTitle(
         else -> longDate(date).replaceFirstChar { it.uppercase(SPANISH) }
     }
 
+private fun dayLabel(
+    date: LocalDate,
+    today: LocalDate,
+): String =
+    when (date) {
+        today -> "Hoy"
+        today.plusDays(1) -> "Mañana"
+        today.minusDays(1) -> "Ayer"
+        else -> weekdayAndDay(date).replaceFirstChar { it.uppercase(SPANISH) }
+    }
+
+/** "de 2:30 a 3:30 p. m." — the period is written once when both ends share it. */
+fun formatTimeRange(
+    start: LocalTime,
+    end: LocalTime,
+): String {
+    val from = timeParts(start)
+    val to = timeParts(end)
+    return if (from.period == to.period) "de ${from.digits} a ${to.full}" else "de ${from.full} a ${to.full}"
+}
+
+fun formatWhenRange(
+    date: LocalDate,
+    start: LocalTime,
+    end: LocalTime,
+    today: LocalDate,
+): String = "${dayLabel(date, today)}, ${formatTimeRange(start, end)}"
+
 /** Spanish says "a la 1:00" but "a las 2:00". */
 fun formatDayAndTime(
     date: LocalDate,
