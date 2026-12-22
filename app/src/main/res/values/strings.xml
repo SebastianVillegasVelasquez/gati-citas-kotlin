@@ -101,4 +101,15 @@
     <string name="notice_close_ends">%1$s termina %2$s. Puedes guardar igual.</string>
     <string name="notice_close_starts">%1$s empieza %2$s. Puedes guardar igual.</string>
     <string name="notice_close_many_title">Queda muy pegada a %1$d citas</string>
+
+    <string name="agenda_search">Buscar clienta</string>
+    <string name="search_title">Buscar clienta</string>
+    <string name="search_back">Volver</string>
+    <string name="search_hint">Nombre</string>
+    <string name="search_section_upcoming">Próximas</string>
+    <string name="search_section_previous">Anteriores</string>
+    <string name="search_empty_title">No hay citas próximas</string>
+    <string name="search_empty_body">Escribe un nombre para buscar.</string>
+    <string name="search_no_results_title">No hay citas de “%1$s”</string>
+    <string name="search_no_results_body">Prueba con menos letras.</string>
 </resources>

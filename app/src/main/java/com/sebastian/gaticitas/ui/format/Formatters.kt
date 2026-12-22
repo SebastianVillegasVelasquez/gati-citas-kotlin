@@ -98,3 +98,26 @@ fun formatDayAndTime(
     val article = if (time.hour % 12 == 1) "a la" else "a las"
     return "$day $article ${formatTime(time)}"
 }
+
+/** Two-line date label for search results: "Hoy" over "lun 21", or "30" over "nov". */
+data class DateBadge(
+    val top: String,
+    val bottom: String,
+)
+
+fun formatDateBadge(
+    date: LocalDate,
+    today: LocalDate,
+): DateBadge {
+    val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, SPANISH).trimEnd('.')
+    return when (date) {
+        today -> DateBadge("Hoy", "$weekday ${date.dayOfMonth}")
+        today.plusDays(1) -> DateBadge("Mañana", "$weekday ${date.dayOfMonth}")
+        else -> DateBadge(date.dayOfMonth.toString(), date.month.getDisplayName(TextStyle.SHORT, SPANISH).trimEnd('.'))
+    }
+}
+
+fun formatTimeAndService(
+    time: LocalTime,
+    service: String,
+): String = "${formatTime(time)}, ${service.lowercase(SPANISH)}"

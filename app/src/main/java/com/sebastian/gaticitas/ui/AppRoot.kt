@@ -17,6 +17,8 @@ import com.sebastian.gaticitas.ui.detail.AppointmentDetailRoute
 import com.sebastian.gaticitas.ui.detail.AppointmentDetailViewModel
 import com.sebastian.gaticitas.ui.form.AppointmentFormRoute
 import com.sebastian.gaticitas.ui.form.AppointmentFormViewModel
+import com.sebastian.gaticitas.ui.search.SearchRoute
+import com.sebastian.gaticitas.ui.search.SearchViewModel
 import java.time.LocalDate
 
 sealed interface Screen {
@@ -25,6 +27,8 @@ sealed interface Screen {
     data class Detail(
         val appointmentId: Long,
     ) : Screen
+
+    data object Search : Screen
 
     /** [appointmentId] 0 creates. [instance] is 0 for the shared new-appointment draft, unique per edit session. */
     data class Form(
@@ -43,12 +47,17 @@ private val ScreenSaver =
         save = {
             when (it) {
                 Screen.Agenda -> "agenda"
+                Screen.Search -> "search"
                 is Screen.Detail -> "$DETAIL_PREFIX${it.appointmentId}"
                 is Screen.Form -> "$FORM_PREFIX${it.appointmentId}:${it.date}:${it.instance}"
             }
         },
         restore = {
             when {
+                it == "search" -> {
+                    Screen.Search
+                }
+
                 it.startsWith(DETAIL_PREFIX) -> {
                     Screen.Detail(it.removePrefix(DETAIL_PREFIX).toLong())
                 }
@@ -88,6 +97,15 @@ fun AppRoot(agendaViewModel: AgendaViewModel) {
                     viewModel = agendaViewModel,
                     onOpenAppointment = { screen = Screen.Detail(it) },
                     onNewAppointment = { screen = Screen.Form(0L, it, 0L) },
+                    onSearch = { screen = Screen.Search },
+                )
+            }
+
+            Screen.Search -> {
+                SearchRoute(
+                    viewModel = viewModel(key = "search", factory = SearchViewModel.Factory),
+                    onBack = { screen = Screen.Agenda },
+                    onOpenAppointment = { screen = Screen.Detail(it) },
                 )
             }
 

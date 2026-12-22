@@ -73,6 +73,7 @@ fun AgendaRoute(
     viewModel: AgendaViewModel,
     onOpenAppointment: (Long) -> Unit,
     onNewAppointment: (LocalDate) -> Unit,
+    onSearch: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -83,6 +84,7 @@ fun AgendaRoute(
         onPickDate = viewModel::selectDate,
         onNewAppointment = { onNewAppointment(state.date) },
         onOpenAppointment = onOpenAppointment,
+        onSearch = onSearch,
         onCall = { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))) },
         onMarkReviewed = viewModel::markReviewed,
         onOpenReviewList = viewModel::openReviewList,
@@ -101,6 +103,7 @@ fun AgendaScreen(
     onPickDate: (LocalDate) -> Unit,
     onNewAppointment: () -> Unit,
     onOpenAppointment: (Long) -> Unit,
+    onSearch: () -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -124,6 +127,7 @@ fun AgendaScreen(
             onPickDate = onPickDate,
             onNewAppointment = onNewAppointment,
             onOpenAppointment = onOpenAppointment,
+            onSearch = onSearch,
             onCall = onCall,
             onMarkReviewed = onMarkReviewed,
             onOpenReviewList = onOpenReviewList,
@@ -168,6 +172,7 @@ private fun DayScreen(
     onPickDate: (LocalDate) -> Unit,
     onNewAppointment: () -> Unit,
     onOpenAppointment: (Long) -> Unit,
+    onSearch: () -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -197,7 +202,7 @@ private fun DayScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(Dimen.space3),
         ) {
-            item(key = "header") { AgendaHeader(state) }
+            item(key = "header") { AgendaHeader(state, onSearch) }
             when (state.loadState) {
                 LoadState.LOADING -> loadingItems()
                 LoadState.ERROR -> item(key = "error") { ErrorMessage(onRetry) }
@@ -220,27 +225,33 @@ private fun DayScreen(
 }
 
 @Composable
-private fun AgendaHeader(state: AgendaUiState) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimen.space1)) {
-        Text(
-            text = formatDayTitle(state.date, state.today),
-            style = MaterialTheme.typography.headlineLarge,
-        )
-        val subtitle =
-            when {
-                state.loadState == LoadState.LOADING -> stringResource(R.string.agenda_loading)
-                state.loadState == LoadState.ERROR -> null
-                state.appointmentCount == 0 -> stringResource(R.string.agenda_count_none)
-                state.appointmentCount == 1 -> stringResource(R.string.agenda_count_one)
-                else -> stringResource(R.string.agenda_count_many, state.appointmentCount)
-            }
-        if (subtitle != null) {
+private fun AgendaHeader(
+    state: AgendaUiState,
+    onSearch: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.Top) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimen.space1)) {
             Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = formatDayTitle(state.date, state.today),
+                style = MaterialTheme.typography.headlineLarge,
             )
+            val subtitle =
+                when {
+                    state.loadState == LoadState.LOADING -> stringResource(R.string.agenda_loading)
+                    state.loadState == LoadState.ERROR -> null
+                    state.appointmentCount == 0 -> stringResource(R.string.agenda_count_none)
+                    state.appointmentCount == 1 -> stringResource(R.string.agenda_count_one)
+                    else -> stringResource(R.string.agenda_count_many, state.appointmentCount)
+                }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        BarIcon(R.drawable.ic_search, stringResource(R.string.agenda_search), onSearch)
     }
 }
 
