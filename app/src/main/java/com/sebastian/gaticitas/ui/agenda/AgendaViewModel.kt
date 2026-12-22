@@ -12,7 +12,9 @@ import com.sebastian.gaticitas.domain.AgendaBuilder
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
 import com.sebastian.gaticitas.repository.AppointmentRepository
-import kotlinx.coroutines.delay
+import com.sebastian.gaticitas.ui.UndoAction
+import com.sebastian.gaticitas.ui.minuteTicker
+import com.sebastian.gaticitas.ui.undoKindFor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,23 +22,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
 
 enum class LoadState { LOADING, ERROR, READY }
-
-data class UndoReview(
-    val original: Appointment,
-    val newStatus: AppointmentStatus,
-)
 
 data class AgendaUiState(
     val date: LocalDate,
@@ -46,7 +40,7 @@ data class AgendaUiState(
     val appointmentCount: Int = 0,
     val toReview: List<Appointment> = emptyList(),
     val showingReviewList: Boolean = false,
-    val undo: UndoReview? = null,
+    val undo: UndoAction? = null,
 ) {
     val today: LocalDate get() = now.toLocalDate()
     val isToday: Boolean get() = date == today
@@ -70,17 +64,9 @@ class AgendaViewModel(
     private val selectedDate = MutableStateFlow(LocalDate.now(clock))
     private val retryCount = MutableStateFlow(0)
     private val reviewListRequested = MutableStateFlow(false)
-    private val undo = MutableStateFlow<UndoReview?>(null)
+    private val undo = MutableStateFlow<UndoAction?>(null)
 
-    // Emits at the start of every minute, and only while someone observes the state.
-    private val ticker: Flow<LocalDateTime> =
-        flow {
-            while (true) {
-                val now = LocalDateTime.now(clock)
-                emit(now)
-                delay(Duration.between(now, now.truncatedTo(ChronoUnit.MINUTES).plusMinutes(1)).toMillis())
-            }
-        }
+    private val ticker: Flow<LocalDateTime> = minuteTicker(clock)
 
     private val source: Flow<Source> =
         combine(selectedDate, retryCount) { date, _ -> date }
@@ -107,7 +93,7 @@ class AgendaViewModel(
         src: Source,
         now: LocalDateTime,
         reviewRequested: Boolean,
-        pendingUndo: UndoReview?,
+        pendingUndo: UndoAction?,
     ): AgendaUiState =
         when (src) {
             Source.Loading -> {
@@ -158,7 +144,7 @@ class AgendaViewModel(
         if (uiState.value.toReview.size <= 1) reviewListRequested.value = false
         viewModelScope.launch {
             repository.upsertAppointment(appointment.copy(status = newStatus))
-            undo.value = UndoReview(original = appointment, newStatus = newStatus)
+            undo.value = undoKindFor(newStatus)?.let { UndoAction(it, appointment) }
         }
     }
 
@@ -166,6 +152,10 @@ class AgendaViewModel(
         val pending = undo.value ?: return
         undo.value = null
         viewModelScope.launch { repository.upsertAppointment(pending.original) }
+    }
+
+    fun announce(action: UndoAction) {
+        undo.value = action
     }
 
     fun dismissUndo() {

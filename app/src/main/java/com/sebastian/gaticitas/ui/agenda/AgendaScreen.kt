@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebastian.gaticitas.R
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
+import com.sebastian.gaticitas.ui.UndoAction
+import com.sebastian.gaticitas.ui.UndoKind
 import com.sebastian.gaticitas.ui.components.AppointmentCard
 import com.sebastian.gaticitas.ui.components.CatMessage
 import com.sebastian.gaticitas.ui.components.NextAppointmentCard
@@ -72,7 +74,10 @@ import java.time.ZoneOffset
 private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
-fun AgendaRoute(viewModel: AgendaViewModel) {
+fun AgendaRoute(
+    viewModel: AgendaViewModel,
+    onOpenAppointment: (Long) -> Unit,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     AgendaScreen(
@@ -81,6 +86,7 @@ fun AgendaRoute(viewModel: AgendaViewModel) {
         onNextDay = viewModel::nextDay,
         onPickDate = viewModel::selectDate,
         onNewAppointment = { }, // The create screen does not exist yet.
+        onOpenAppointment = onOpenAppointment,
         onCall = { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))) },
         onMarkReviewed = viewModel::markReviewed,
         onOpenReviewList = viewModel::openReviewList,
@@ -98,6 +104,7 @@ fun AgendaScreen(
     onNextDay: () -> Unit,
     onPickDate: (LocalDate) -> Unit,
     onNewAppointment: () -> Unit,
+    onOpenAppointment: (Long) -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -120,6 +127,7 @@ fun AgendaScreen(
             onNextDay = onNextDay,
             onPickDate = onPickDate,
             onNewAppointment = onNewAppointment,
+            onOpenAppointment = onOpenAppointment,
             onCall = onCall,
             onMarkReviewed = onMarkReviewed,
             onOpenReviewList = onOpenReviewList,
@@ -130,17 +138,23 @@ fun AgendaScreen(
 
 @Composable
 private fun UndoSnackbarEffect(
-    undo: UndoReview?,
+    undo: UndoAction?,
     host: SnackbarHostState,
     onUndo: () -> Unit,
     onDismissed: () -> Unit,
 ) {
-    val doneMessage = stringResource(R.string.review_undo_done)
-    val cancelledMessage = stringResource(R.string.review_undo_cancelled)
-    val actionLabel = stringResource(R.string.review_undo_action)
+    val completed = stringResource(R.string.undo_completed)
+    val cancelled = stringResource(R.string.undo_cancelled)
+    val deleted = stringResource(R.string.undo_deleted)
+    val actionLabel = stringResource(R.string.undo_action)
     LaunchedEffect(undo) {
         if (undo == null) return@LaunchedEffect
-        val message = if (undo.newStatus == AppointmentStatus.COMPLETED) doneMessage else cancelledMessage
+        val message =
+            when (undo.kind) {
+                UndoKind.COMPLETED -> completed
+                UndoKind.CANCELLED -> cancelled
+                UndoKind.DELETED -> deleted
+            }
         val result = host.showSnackbar(message, actionLabel, duration = SnackbarDuration.Long)
         if (result == SnackbarResult.ActionPerformed) onUndo() else onDismissed()
     }
@@ -154,6 +168,7 @@ private fun DayScreen(
     onNextDay: () -> Unit,
     onPickDate: (LocalDate) -> Unit,
     onNewAppointment: () -> Unit,
+    onOpenAppointment: (Long) -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -187,7 +202,7 @@ private fun DayScreen(
             when (state.loadState) {
                 LoadState.LOADING -> loadingItems()
                 LoadState.ERROR -> item(key = "error") { ErrorMessage(onRetry) }
-                LoadState.READY -> readyItems(state, onCall, onMarkReviewed, onOpenReviewList)
+                LoadState.READY -> readyItems(state, onCall, onOpenAppointment, onMarkReviewed, onOpenReviewList)
             }
         }
     }
@@ -258,6 +273,7 @@ private fun ErrorMessage(onRetry: () -> Unit) {
 private fun LazyListScope.readyItems(
     state: AgendaUiState,
     onCall: (String) -> Unit,
+    onOpen: (Long) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
 ) {
@@ -270,7 +286,7 @@ private fun LazyListScope.readyItems(
     }
 
     if (!state.isToday) {
-        appointmentList(agenda.later)
+        appointmentList(agenda.later, onOpen)
         return
     }
 
@@ -281,6 +297,7 @@ private fun LazyListScope.readyItems(
                 appointment = next,
                 minutesUntil = minutes.takeIf { it in 1..MINUTES_COUNTDOWN_LIMIT },
                 onCall = onCall,
+                onClick = { onOpen(next.id) },
             )
         }
     }
@@ -295,8 +312,12 @@ private fun LazyListScope.readyItems(
             item(key = "review") { ReviewStrip(count = review.size, onClick = onOpenReviewList) }
         }
     }
-    appointmentSection(R.string.agenda_section_later, agenda.later)
-    appointmentSection(R.string.agenda_section_earlier, agenda.earlier)
+    if (agenda.next == null && review.isEmpty() && agenda.later.isEmpty()) {
+        item(key = "all-done") { AllDone() }
+        return
+    }
+    appointmentSection(R.string.agenda_section_later, agenda.later, onOpen)
+    appointmentSection(R.string.agenda_section_earlier, agenda.earlier, onOpen)
 }
 
 private const val MINUTES_COUNTDOWN_LIMIT = 60
@@ -320,13 +341,17 @@ private fun ReviewItem(
     )
 }
 
-private fun LazyListScope.appointmentList(appointments: List<Appointment>) {
-    items(appointments, key = { "appointment-${it.id}" }) { AppointmentCard(it) }
+private fun LazyListScope.appointmentList(
+    appointments: List<Appointment>,
+    onOpen: (Long) -> Unit,
+) {
+    items(appointments, key = { "appointment-${it.id}" }) { AppointmentCard(it, onClick = { onOpen(it.id) }) }
 }
 
 private fun LazyListScope.appointmentSection(
     @StringRes title: Int,
     appointments: List<Appointment>,
+    onOpen: (Long) -> Unit,
 ) {
     if (appointments.isEmpty()) return
     item(key = "section-$title") {
@@ -337,7 +362,16 @@ private fun LazyListScope.appointmentSection(
             modifier = Modifier.padding(top = Dimen.space3),
         )
     }
-    appointmentList(appointments)
+    appointmentList(appointments, onOpen)
+}
+
+@Composable
+private fun AllDone() {
+    CatMessage(
+        cat = R.drawable.cat_success,
+        title = stringResource(R.string.all_done_title),
+        body = stringResource(R.string.all_done_body),
+    )
 }
 
 @Composable

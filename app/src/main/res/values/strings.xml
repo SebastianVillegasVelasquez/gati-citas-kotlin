@@ -41,7 +41,26 @@
     <string name="review_screen_title">Por revisar</string>
     <string name="review_screen_intro">Estas citas ya pasaron.\n¿Qué pasó con ellas?</string>
     <string name="review_back">Volver</string>
-    <string name="review_undo_done">Cita marcada como completada</string>
-    <string name="review_undo_cancelled">Cita marcada como cancelada</string>
-    <string name="review_undo_action">Deshacer</string>
+
+    <string name="undo_completed">Cita completada</string>
+    <string name="undo_cancelled">Cita cancelada</string>
+    <string name="undo_deleted">Cita eliminada</string>
+    <string name="undo_action">Deshacer</string>
+    <string name="all_done_title">¡Listo por hoy!</string>
+    <string name="all_done_body">Ya no quedan citas para hoy.</string>
+
+    <string name="detail_title">Cita</string>
+    <string name="detail_back">Volver</string>
+    <string name="detail_edit">Editar cita</string>
+    <string name="detail_delete">Eliminar cita</string>
+    <string name="detail_call">Llamar</string>
+    <string name="detail_phone_label">Teléfono</string>
+    <string name="detail_status_label">Estado</string>
+    <string name="detail_mark_completed">Marcar completada</string>
+    <string name="detail_mark_cancelled">Marcar cancelada</string>
+    <string name="detail_reopen">Volver a pendiente</string>
+    <string name="delete_title">¿Eliminar esta cita?</string>
+    <string name="delete_body">%1$s, %2$s. Se borra de la agenda.</string>
+    <string name="delete_confirm">Sí, eliminar</string>
+    <string name="delete_dismiss">No, dejarla</string>
 </resources>
