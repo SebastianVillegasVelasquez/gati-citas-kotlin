@@ -27,10 +27,10 @@ private const val EXTRA_START = "appointment_start"
 
 class ReminderNotifier(
     private val context: Context,
-) {
+) : ReminderDisplay {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    fun show(
+    override fun show(
         reminder: Reminder,
         now: LocalDateTime,
     ) {
@@ -56,7 +56,7 @@ class ReminderNotifier(
     }
 
     /** Removes visible notices of appointments that were moved, closed or deleted. */
-    fun dismissOutdated(appointments: List<Appointment>) {
+    override fun dismissOutdated(appointments: List<Appointment>) {
         val valid = appointments.filter { it.isActive }.associate { it.id.toInt() to it.startDateTime.toString() }
         manager.activeNotifications
             .filter { it.tag == TAG_APPOINTMENT && valid[it.id] != it.notification.extras.getString(EXTRA_START) }
