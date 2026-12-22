@@ -63,4 +63,42 @@
     <string name="delete_body">%1$s, %2$s. Se borra de la agenda.</string>
     <string name="delete_confirm">Sí, eliminar</string>
     <string name="delete_dismiss">No, dejarla</string>
+
+    <string name="saved_message">Cita guardada</string>
+    <string name="form_title_new">Nueva cita</string>
+    <string name="form_title_edit">Editar cita</string>
+    <string name="form_back">Volver</string>
+    <string name="form_client">Clienta</string>
+    <string name="form_name_hint">Nombre</string>
+    <string name="form_name_error">Escribe el nombre de la clienta</string>
+    <string name="form_service">Servicio</string>
+    <string name="form_service_other_hint">¿Qué servicio es?</string>
+    <string name="form_service_error">Elige el servicio</string>
+    <string name="form_other">Otro</string>
+    <string name="form_day">Día</string>
+    <string name="form_today">Hoy</string>
+    <string name="form_tomorrow">Mañana</string>
+    <string name="form_date_confirm">Elegir este día</string>
+    <string name="form_time">Hora</string>
+    <string name="form_time_before">15 minutos antes</string>
+    <string name="form_time_after">15 minutos después</string>
+    <string name="form_pick_time">Elegir otra hora</string>
+    <string name="form_time_confirm">Listo</string>
+    <string name="form_duration">Duración</string>
+    <string name="form_duration_other">Otra</string>
+    <string name="form_duration_other_hint">Minutos</string>
+    <string name="form_add_phone">Agregar teléfono</string>
+    <string name="form_phone_label">Teléfono</string>
+    <string name="form_save">Guardar cita</string>
+    <string name="form_save_anyway">Guardar de todas formas</string>
+
+    <string name="notice_overlap_one_title">Se cruza con %1$s</string>
+    <string name="notice_overlap_one_body">Está %1$s. Puedes guardar igual.</string>
+    <string name="notice_overlap_many_title">Se cruza con %1$d citas</string>
+    <string name="notice_names_body">%1$s. Puedes guardar igual.</string>
+    <string name="notice_close_none_title">No queda tiempo entre citas</string>
+    <string name="notice_close_one_title">Quedan %1$d min entre citas</string>
+    <string name="notice_close_ends">%1$s termina %2$s. Puedes guardar igual.</string>
+    <string name="notice_close_starts">%1$s empieza %2$s. Puedes guardar igual.</string>
+    <string name="notice_close_many_title">Queda muy pegada a %1$d citas</string>
 </resources>
