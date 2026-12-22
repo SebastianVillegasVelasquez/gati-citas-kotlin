@@ -112,4 +112,21 @@
     <string name="search_empty_body">Escribe un nombre para buscar.</string>
     <string name="search_no_results_title">No hay citas de “%1$s”</string>
     <string name="search_no_results_body">Prueba con menos letras.</string>
+
+    <string name="channel_appointments">Avisos de citas</string>
+    <string name="channel_summary">Resumen del día</string>
+    <plurals name="notification_summary_title">
+        <item quantity="one">Hoy tienes %1$d cita</item>
+        <item quantity="other">Hoy tienes %1$d citas</item>
+    </plurals>
+    <string name="notification_summary_none_title">Hoy no tienes citas</string>
+    <string name="notification_summary_none_body">Día libre</string>
+    <string name="notification_summary_more">y %1$d más</string>
+    <string name="notification_upcoming_title">%1$s, %2$s</string>
+    <string name="notification_upcoming_body">%1$s. %2$s</string>
+    <string name="notification_one_hour_left">Falta 1 hora</string>
+    <plurals name="notification_minutes_left">
+        <item quantity="one">Falta %1$d min</item>
+        <item quantity="other">Faltan %1$d min</item>
+    </plurals>
 </resources>
