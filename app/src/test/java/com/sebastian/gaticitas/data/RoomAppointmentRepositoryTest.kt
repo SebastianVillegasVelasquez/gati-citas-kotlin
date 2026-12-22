@@ -161,6 +161,16 @@ class RoomAppointmentRepositoryTest {
         }
 
     @Test
+    fun `search ignores accents so gomez finds Gómez`() =
+        runBlocking {
+            repository.upsertAppointment(appointment(clientName = "Yuliana Gómez"))
+            repository.upsertAppointment(appointment(clientName = "Ana", hour = 12))
+
+            assertEquals(listOf("Yuliana Gómez"), repository.getAppointmentsByClientName("gomez").first().map { it.client.name })
+            assertEquals(listOf("Yuliana Gómez"), repository.getAppointmentsByClientName("GÓMEZ").first().map { it.client.name })
+        }
+
+    @Test
     fun `delete removes the appointment but keeps the client`() =
         runBlocking {
             repository.upsertAppointment(appointment())

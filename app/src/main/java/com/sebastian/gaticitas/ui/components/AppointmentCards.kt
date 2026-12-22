@@ -29,8 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.sebastian.gaticitas.R
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
+import com.sebastian.gaticitas.ui.format.DateBadge
 import com.sebastian.gaticitas.ui.format.formatServiceAndDuration
 import com.sebastian.gaticitas.ui.format.formatTime
+import com.sebastian.gaticitas.ui.format.formatTimeAndService
 import com.sebastian.gaticitas.ui.format.timeParts
 import com.sebastian.gaticitas.ui.theme.Dimen
 
@@ -39,6 +41,7 @@ import com.sebastian.gaticitas.ui.theme.Dimen
 fun AppointmentCard(
     appointment: Appointment,
     modifier: Modifier = Modifier,
+    dateBadge: DateBadge? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val decoration = if (appointment.status == AppointmentStatus.CANCELLED) TextDecoration.LineThrough else null
@@ -50,12 +53,12 @@ fun AppointmentCard(
         ) {
             Column(modifier = Modifier.widthIn(min = Dimen.touchPrimary)) {
                 Text(
-                    text = time.digits,
+                    text = dateBadge?.top ?: time.digits,
                     style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                     textDecoration = decoration,
                 )
                 Text(
-                    text = time.period,
+                    text = dateBadge?.bottom ?: time.period,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -70,7 +73,12 @@ fun AppointmentCard(
                     textDecoration = decoration,
                 )
                 Text(
-                    text = formatServiceAndDuration(appointment.service, appointment.durationMinutes),
+                    text =
+                        if (dateBadge != null) {
+                            formatTimeAndService(appointment.startDateTime.toLocalTime(), appointment.service)
+                        } else {
+                            formatServiceAndDuration(appointment.service, appointment.durationMinutes)
+                        },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

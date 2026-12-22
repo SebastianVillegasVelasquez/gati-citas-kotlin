@@ -38,9 +38,6 @@ interface AppointmentDao {
         toEpochSeconds: Long,
     ): Flow<List<AppointmentRow>>
 
-    @Query("$APPOINTMENT_ROW_SELECT WHERE c.name LIKE '%' || :name || '%' ORDER BY a.startEpochSeconds")
-    fun observeByClientName(name: String): Flow<List<AppointmentRow>>
-
     @Query("$APPOINTMENT_ROW_SELECT WHERE a.id = :id")
     suspend fun findById(id: Long): AppointmentRow?
 

@@ -66,6 +66,18 @@ class FormattersTest {
     }
 
     @Test
+    fun `date badge names today and tomorrow, otherwise day and month`() {
+        assertEquals(DateBadge("Hoy", "lun 21"), formatDateBadge(today, today))
+        assertEquals(DateBadge("Mañana", "mar 22"), formatDateBadge(today.plusDays(1), today))
+        assertEquals(DateBadge("30", "nov"), formatDateBadge(LocalDate.of(2026, 11, 30), today))
+    }
+
+    @Test
+    fun `time and service reads on one line`() {
+        assertEquals("2:30${nbsp}p.${nbsp}m., press on", formatTimeAndService(LocalTime.of(14, 30), "Press on"))
+    }
+
+    @Test
     fun `day and time uses la for one o clock and las otherwise`() {
         assertEquals("Hoy a las 12:00${nbsp}p.${nbsp}m.", formatDayAndTime(today, LocalTime.NOON, today))
         assertEquals("Ayer a la 1:00${nbsp}p.${nbsp}m.", formatDayAndTime(today.minusDays(1), LocalTime.of(13, 0), today))
