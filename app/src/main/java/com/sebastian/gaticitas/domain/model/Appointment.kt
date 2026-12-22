@@ -17,6 +17,12 @@ data class Appointment(
     val endDateTime: LocalDateTime
         get() = startDateTime.plusMinutes(durationMinutes.toLong())
 
+    val isActive: Boolean
+        get() = status == AppointmentStatus.PENDING || status == AppointmentStatus.CONFIRMED
+
+    /** Derived, never stored: it already ended but nobody marked what happened. */
+    fun needsReview(now: LocalDateTime): Boolean = isActive && endDateTime < now
+
     companion object {
         const val DEFAULT_DURATION_MINUTES = 60
     }
