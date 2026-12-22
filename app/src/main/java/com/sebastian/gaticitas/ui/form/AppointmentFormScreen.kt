@@ -27,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +37,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,13 +55,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebastian.gaticitas.R
 import com.sebastian.gaticitas.domain.ConflictNotice
 import com.sebastian.gaticitas.domain.model.Client
 import com.sebastian.gaticitas.ui.components.DatePickerDialogFor
 import com.sebastian.gaticitas.ui.components.SelectionChip
+import com.sebastian.gaticitas.ui.components.TimePickerDialogFor
 import com.sebastian.gaticitas.ui.format.formatShortDate
 import com.sebastian.gaticitas.ui.format.formatTime
 import com.sebastian.gaticitas.ui.format.formatTimeRange
@@ -483,26 +480,3 @@ private fun shortDuration(minutes: Int): String =
         minutes % 60 == 0 -> "${minutes / 60} h"
         else -> "${minutes / 60} h ${minutes % 60}"
     }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TimePickerDialogFor(
-    time: LocalTime,
-    onPick: (LocalTime) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val pickerState = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute, is24Hour = false)
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
-            Column(modifier = Modifier.padding(Dimen.space6), verticalArrangement = Arrangement.spacedBy(Dimen.space4)) {
-                TimePicker(state = pickerState)
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimen.space2, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.agenda_pick_date_dismiss)) }
-                    TextButton(onClick = { onPick(LocalTime.of(pickerState.hour, pickerState.minute)) }) {
-                        Text(stringResource(R.string.form_time_confirm))
-                    }
-                }
-            }
-        }
-    }
-}
