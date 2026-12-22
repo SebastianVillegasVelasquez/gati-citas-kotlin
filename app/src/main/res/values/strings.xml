@@ -129,4 +129,6 @@
         <item quantity="one">Falta %1$d min</item>
         <item quantity="other">Faltan %1$d min</item>
     </plurals>
+    <string name="notification_test_title">Prueba de aviso</string>
+    <string name="notification_test_body">Así se verán tus recordatorios.</string>
 </resources>

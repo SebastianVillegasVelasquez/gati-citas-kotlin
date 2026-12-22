@@ -22,7 +22,9 @@ private const val CHANNEL_APPOINTMENTS = "appointment_reminders"
 private const val CHANNEL_SUMMARY = "daily_summary"
 private const val TAG_APPOINTMENT = "appointment"
 private const val TAG_SUMMARY = "summary"
+private const val TAG_TEST = "test"
 private const val SUMMARY_ID = 0
+private const val TEST_ID = 0
 private const val EXTRA_START = "appointment_start"
 
 class ReminderNotifier(
@@ -34,13 +36,7 @@ class ReminderNotifier(
         reminder: Reminder,
         now: LocalDateTime,
     ) {
-        // From Android 13 posting needs the permission; without it there is nothing to do.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+        if (!canPost()) return
         createChannels()
         when (reminder) {
             is Reminder.DailySummary -> {
@@ -54,6 +50,22 @@ class ReminderNotifier(
             }
         }
     }
+
+    fun showTest() {
+        if (!canPost()) return
+        createChannels()
+        val builder =
+            base(CHANNEL_APPOINTMENTS)
+                .setContentTitle(context.getString(R.string.notification_test_title))
+                .setContentText(context.getString(R.string.notification_test_body))
+        manager.notify(TAG_TEST, TEST_ID, builder.build())
+    }
+
+    // From Android 13 posting needs the permission; without it there is nothing to do.
+    private fun canPost(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
 
     /** Removes visible notices of appointments that were moved, closed or deleted. */
     override fun dismissOutdated(appointments: List<Appointment>) {
