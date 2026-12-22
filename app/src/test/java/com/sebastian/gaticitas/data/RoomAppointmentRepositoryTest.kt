@@ -137,6 +137,30 @@ class RoomAppointmentRepositoryTest {
         }
 
     @Test
+    fun `restoring a deleted appointment brings it back with the same id`() =
+        runBlocking {
+            repository.upsertAppointment(appointment())
+            val saved = repository.getAppointments().first().single()
+            repository.deleteAppointment(saved)
+
+            repository.upsertAppointment(saved)
+
+            assertEquals(saved, repository.getAppointmentById(saved.id))
+        }
+
+    @Test
+    fun `observing an appointment emits null after it is deleted`() =
+        runBlocking {
+            repository.upsertAppointment(appointment())
+            val saved = repository.getAppointments().first().single()
+            assertEquals(saved, repository.observeAppointment(saved.id).first())
+
+            repository.deleteAppointment(saved)
+
+            assertNull(repository.observeAppointment(saved.id).first())
+        }
+
+    @Test
     fun `delete removes the appointment but keeps the client`() =
         runBlocking {
             repository.upsertAppointment(appointment())
