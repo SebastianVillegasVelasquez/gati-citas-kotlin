@@ -112,4 +112,53 @@
     <string name="search_empty_body">Escribe un nombre para buscar.</string>
     <string name="search_no_results_title">No hay citas de “%1$s”</string>
     <string name="search_no_results_body">Prueba con menos letras.</string>
+
+    <string name="channel_appointments">Avisos de citas</string>
+    <string name="channel_summary">Resumen del día</string>
+    <plurals name="notification_summary_title">
+        <item quantity="one">Hoy tienes %1$d cita</item>
+        <item quantity="other">Hoy tienes %1$d citas</item>
+    </plurals>
+    <string name="notification_summary_none_title">Hoy no tienes citas</string>
+    <string name="notification_summary_none_body">Día libre</string>
+    <string name="notification_summary_more">y %1$d más</string>
+    <string name="notification_upcoming_title">%1$s, %2$s</string>
+    <string name="notification_upcoming_body">%1$s. %2$s</string>
+    <string name="notification_one_hour_left">Falta 1 hora</string>
+    <plurals name="notification_minutes_left">
+        <item quantity="one">Falta %1$d min</item>
+        <item quantity="other">Faltan %1$d min</item>
+    </plurals>
+    <string name="notification_test_title">Prueba de aviso</string>
+    <string name="notification_test_body">Así se verán tus recordatorios.</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_off_title">Los avisos están apagados</string>
+    <string name="settings_off_body">Sin ellos la app no puede recordarte las citas.</string>
+    <string name="settings_off_action">Activar avisos</string>
+    <string name="settings_summary_at">Todos los días a las %1$s</string>
+    <string name="settings_summary_at_one">Todos los días a la %1$s</string>
+    <string name="settings_test_title">Probar un aviso</string>
+    <string name="settings_test_body">Suena en 10 segundos</string>
+    <string name="settings_battery_title">Que no se apaguen los avisos</string>
+    <string name="settings_battery_body">Ayuda para tu Xiaomi</string>
+    <string name="intro_title">¿Te aviso antes de cada cita?</string>
+    <string name="intro_body">Un resumen en la mañana, y un aviso 1 hora y 30 minutos antes.</string>
+    <string name="intro_accept">Sí, avísame</string>
+    <string name="intro_later">Ahora no</string>
+    <string name="battery_title">Que no se apaguen</string>
+    <string name="battery_intro">El teléfono a veces cierra la app para ahorrar batería. Se arregla una sola vez.</string>
+    <string name="battery_step_open">Toca “Abrir ajustes”</string>
+    <string name="battery_step_open_body">Se abre la página de GatiCitas.</string>
+    <string name="battery_step_autostart">Activa “Inicio automático”</string>
+    <string name="battery_step_autostart_body">Puede decir “Inicio en segundo plano”.</string>
+    <string name="battery_step_saver">Entra a “Ahorro de batería”</string>
+    <string name="battery_step_saver_body">Elige “Sin restricciones”.</string>
+    <string name="battery_step_test">Vuelve y prueba</string>
+    <string name="battery_step_test_body">Toca “Probar un aviso”.</string>
+    <string name="battery_open_settings">Abrir ajustes</string>
+    <string name="test_question">¿Sonó el aviso?</string>
+    <string name="test_question_body">Llega en unos 10 segundos. Si lo viste, ya quedó.</string>
+    <string name="test_heard">Sí, sonó</string>
+    <string name="test_not_heard">No sonó</string>
 </resources>

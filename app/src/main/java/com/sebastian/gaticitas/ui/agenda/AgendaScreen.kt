@@ -74,6 +74,7 @@ fun AgendaRoute(
     onOpenAppointment: (Long) -> Unit,
     onNewAppointment: (LocalDate) -> Unit,
     onSearch: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,6 +86,7 @@ fun AgendaRoute(
         onNewAppointment = { onNewAppointment(state.date) },
         onOpenAppointment = onOpenAppointment,
         onSearch = onSearch,
+        onSettings = onSettings,
         onCall = { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))) },
         onMarkReviewed = viewModel::markReviewed,
         onOpenReviewList = viewModel::openReviewList,
@@ -104,6 +106,7 @@ fun AgendaScreen(
     onNewAppointment: () -> Unit,
     onOpenAppointment: (Long) -> Unit,
     onSearch: () -> Unit,
+    onSettings: () -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -128,6 +131,7 @@ fun AgendaScreen(
             onNewAppointment = onNewAppointment,
             onOpenAppointment = onOpenAppointment,
             onSearch = onSearch,
+            onSettings = onSettings,
             onCall = onCall,
             onMarkReviewed = onMarkReviewed,
             onOpenReviewList = onOpenReviewList,
@@ -173,6 +177,7 @@ private fun DayScreen(
     onNewAppointment: () -> Unit,
     onOpenAppointment: (Long) -> Unit,
     onSearch: () -> Unit,
+    onSettings: () -> Unit,
     onCall: (String) -> Unit,
     onMarkReviewed: (Appointment, AppointmentStatus) -> Unit,
     onOpenReviewList: () -> Unit,
@@ -202,7 +207,7 @@ private fun DayScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(Dimen.space3),
         ) {
-            item(key = "header") { AgendaHeader(state, onSearch) }
+            item(key = "header") { AgendaHeader(state, onSearch, onSettings) }
             when (state.loadState) {
                 LoadState.LOADING -> loadingItems()
                 LoadState.ERROR -> item(key = "error") { ErrorMessage(onRetry) }
@@ -228,6 +233,7 @@ private fun DayScreen(
 private fun AgendaHeader(
     state: AgendaUiState,
     onSearch: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimen.space1)) {
@@ -252,6 +258,7 @@ private fun AgendaHeader(
             }
         }
         BarIcon(R.drawable.ic_search, stringResource(R.string.agenda_search), onSearch)
+        BarIcon(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettings)
     }
 }
 
