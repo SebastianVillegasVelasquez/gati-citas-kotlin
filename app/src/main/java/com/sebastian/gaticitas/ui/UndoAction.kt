@@ -10,12 +10,12 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
-enum class UndoKind { COMPLETED, CANCELLED, DELETED }
+enum class UndoKind { COMPLETED, CANCELLED, DELETED, SAVED }
 
-/** What the snackbar offers to revert: [original] is the appointment as it was before the change. */
+/** What the agenda snackbar announces. [original] is the state to restore on undo; null means there is nothing to undo (SAVED). */
 data class UndoAction(
     val kind: UndoKind,
-    val original: Appointment,
+    val original: Appointment?,
 )
 
 fun undoKindFor(status: AppointmentStatus): UndoKind? =

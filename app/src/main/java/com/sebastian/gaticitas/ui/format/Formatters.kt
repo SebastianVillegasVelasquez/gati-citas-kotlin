@@ -63,6 +63,9 @@ private fun dayLabel(
         else -> weekdayAndDay(date).replaceFirstChar { it.uppercase(SPANISH) }
     }
 
+/** "sáb. 26" style label for a chip: weekday and day number. */
+fun formatShortDate(date: LocalDate): String = weekdayAndDay(date).replaceFirstChar { it.uppercase(SPANISH) }
+
 /** "de 2:30 a 3:30 p. m." — the period is written once when both ends share it. */
 fun formatTimeRange(
     start: LocalTime,

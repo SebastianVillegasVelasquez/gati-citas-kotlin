@@ -15,6 +15,9 @@ import com.sebastian.gaticitas.ui.agenda.AgendaRoute
 import com.sebastian.gaticitas.ui.agenda.AgendaViewModel
 import com.sebastian.gaticitas.ui.detail.AppointmentDetailRoute
 import com.sebastian.gaticitas.ui.detail.AppointmentDetailViewModel
+import com.sebastian.gaticitas.ui.form.AppointmentFormRoute
+import com.sebastian.gaticitas.ui.form.AppointmentFormViewModel
+import java.time.LocalDate
 
 sealed interface Screen {
     data object Agenda : Screen
@@ -22,9 +25,17 @@ sealed interface Screen {
     data class Detail(
         val appointmentId: Long,
     ) : Screen
+
+    /** [appointmentId] 0 creates. [instance] is 0 for the shared new-appointment draft, unique per edit session. */
+    data class Form(
+        val appointmentId: Long,
+        val date: LocalDate,
+        val instance: Long,
+    ) : Screen
 }
 
 private const val DETAIL_PREFIX = "detail:"
+private const val FORM_PREFIX = "form:"
 private const val SCREEN_FADE_MILLIS = 250
 
 private val ScreenSaver =
@@ -33,22 +44,38 @@ private val ScreenSaver =
             when (it) {
                 Screen.Agenda -> "agenda"
                 is Screen.Detail -> "$DETAIL_PREFIX${it.appointmentId}"
+                is Screen.Form -> "$FORM_PREFIX${it.appointmentId}:${it.date}:${it.instance}"
             }
         },
         restore = {
-            if (it.startsWith(DETAIL_PREFIX)) {
-                Screen.Detail(it.removePrefix(DETAIL_PREFIX).toLong())
-            } else {
-                Screen.Agenda
+            when {
+                it.startsWith(DETAIL_PREFIX) -> {
+                    Screen.Detail(it.removePrefix(DETAIL_PREFIX).toLong())
+                }
+
+                it.startsWith(FORM_PREFIX) -> {
+                    val (id, date, instance) = it.removePrefix(FORM_PREFIX).split(":")
+                    Screen.Form(id.toLong(), LocalDate.parse(date), instance.toLong())
+                }
+
+                else -> {
+                    Screen.Agenda
+                }
             }
         },
     )
+
+private fun backTarget(screen: Screen): Screen =
+    when {
+        screen is Screen.Form && screen.appointmentId != 0L -> Screen.Detail(screen.appointmentId)
+        else -> Screen.Agenda
+    }
 
 /** Minimal navigation: no library is needed for a handful of screens. The current screen survives rotation. */
 @Composable
 fun AppRoot(agendaViewModel: AgendaViewModel) {
     var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen>(Screen.Agenda) }
-    BackHandler(enabled = screen != Screen.Agenda) { screen = Screen.Agenda }
+    BackHandler(enabled = screen != Screen.Agenda) { screen = backTarget(screen) }
 
     Crossfade(
         targetState = screen,
@@ -60,6 +87,7 @@ fun AppRoot(agendaViewModel: AgendaViewModel) {
                 AgendaRoute(
                     viewModel = agendaViewModel,
                     onOpenAppointment = { screen = Screen.Detail(it) },
+                    onNewAppointment = { screen = Screen.Form(0L, it, 0L) },
                 )
             }
 
@@ -71,9 +99,26 @@ fun AppRoot(agendaViewModel: AgendaViewModel) {
                             factory = AppointmentDetailViewModel.factory(current.appointmentId),
                         ),
                     onBack = { screen = Screen.Agenda },
-                    onEdit = { }, // The edit form lands in the next branch.
+                    onEdit = { screen = Screen.Form(it, LocalDate.now(), System.nanoTime()) },
                     onFinished = { action ->
                         action?.let(agendaViewModel::announce)
+                        screen = Screen.Agenda
+                    },
+                )
+            }
+
+            is Screen.Form -> {
+                AppointmentFormRoute(
+                    viewModel =
+                        viewModel(
+                            key = "form-${current.appointmentId}-${current.instance}",
+                            factory = AppointmentFormViewModel.factory(current.appointmentId, current.date),
+                        ),
+                    initialDate = current.date,
+                    onBack = { screen = backTarget(current) },
+                    onSaved = { date ->
+                        agendaViewModel.selectDate(date)
+                        agendaViewModel.announce(UndoAction(UndoKind.SAVED, null))
                         screen = Screen.Agenda
                     },
                 )

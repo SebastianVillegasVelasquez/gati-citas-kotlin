@@ -151,7 +151,8 @@ class AgendaViewModel(
     fun undoReview() {
         val pending = undo.value ?: return
         undo.value = null
-        viewModelScope.launch { repository.upsertAppointment(pending.original) }
+        val original = pending.original ?: return
+        viewModelScope.launch { repository.upsertAppointment(original) }
     }
 
     fun announce(action: UndoAction) {

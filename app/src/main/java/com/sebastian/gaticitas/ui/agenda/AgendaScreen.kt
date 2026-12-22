@@ -22,9 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -38,7 +35,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +56,7 @@ import com.sebastian.gaticitas.ui.UndoAction
 import com.sebastian.gaticitas.ui.UndoKind
 import com.sebastian.gaticitas.ui.components.AppointmentCard
 import com.sebastian.gaticitas.ui.components.CatMessage
+import com.sebastian.gaticitas.ui.components.DatePickerDialogFor
 import com.sebastian.gaticitas.ui.components.NextAppointmentCard
 import com.sebastian.gaticitas.ui.components.ReviewCard
 import com.sebastian.gaticitas.ui.components.ReviewStrip
@@ -67,9 +64,7 @@ import com.sebastian.gaticitas.ui.format.formatDayAndTime
 import com.sebastian.gaticitas.ui.format.formatDayTitle
 import com.sebastian.gaticitas.ui.theme.Dimen
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 private const val LARGE_FONT_SCALE = 1.5f
 
@@ -77,6 +72,7 @@ private const val LARGE_FONT_SCALE = 1.5f
 fun AgendaRoute(
     viewModel: AgendaViewModel,
     onOpenAppointment: (Long) -> Unit,
+    onNewAppointment: (LocalDate) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,7 +81,7 @@ fun AgendaRoute(
         onPreviousDay = viewModel::previousDay,
         onNextDay = viewModel::nextDay,
         onPickDate = viewModel::selectDate,
-        onNewAppointment = { }, // The create screen does not exist yet.
+        onNewAppointment = { onNewAppointment(state.date) },
         onOpenAppointment = onOpenAppointment,
         onCall = { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))) },
         onMarkReviewed = viewModel::markReviewed,
@@ -146,6 +142,7 @@ private fun UndoSnackbarEffect(
     val completed = stringResource(R.string.undo_completed)
     val cancelled = stringResource(R.string.undo_cancelled)
     val deleted = stringResource(R.string.undo_deleted)
+    val saved = stringResource(R.string.saved_message)
     val actionLabel = stringResource(R.string.undo_action)
     LaunchedEffect(undo) {
         if (undo == null) return@LaunchedEffect
@@ -154,8 +151,10 @@ private fun UndoSnackbarEffect(
                 UndoKind.COMPLETED -> completed
                 UndoKind.CANCELLED -> cancelled
                 UndoKind.DELETED -> deleted
+                UndoKind.SAVED -> saved
             }
-        val result = host.showSnackbar(message, actionLabel, duration = SnackbarDuration.Long)
+        val label = if (undo.original == null) null else actionLabel
+        val result = host.showSnackbar(message, label, duration = SnackbarDuration.Long)
         if (result == SnackbarResult.ActionPerformed) onUndo() else onDismissed()
     }
 }
@@ -210,6 +209,7 @@ private fun DayScreen(
     if (showPicker) {
         DatePickerDialogFor(
             date = state.date,
+            confirmText = stringResource(R.string.agenda_pick_date_confirm),
             onPick = {
                 onPickDate(it)
                 showPicker = false
@@ -440,36 +440,6 @@ private fun BarIcon(
 ) {
     IconButton(onClick = onClick, modifier = Modifier.size(Dimen.touchMin)) {
         Icon(painter = painterResource(icon), contentDescription = description)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DatePickerDialogFor(
-    date: LocalDate,
-    onPick: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    // The picker works in UTC milliseconds; the date itself has no time zone.
-    val pickerState =
-        rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val millis = pickerState.selectedDateMillis
-                    if (millis != null) onPick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()) else onDismiss()
-                },
-            ) { Text(stringResource(R.string.agenda_pick_date_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.agenda_pick_date_dismiss)) }
-        },
-    ) {
-        DatePicker(state = pickerState)
     }
 }
 
