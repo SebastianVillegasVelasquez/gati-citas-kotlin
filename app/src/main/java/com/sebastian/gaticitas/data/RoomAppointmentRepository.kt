@@ -3,6 +3,7 @@ package com.sebastian.gaticitas.data
 import androidx.room3.withWriteTransaction
 import com.sebastian.gaticitas.data.local.AppDatabase
 import com.sebastian.gaticitas.domain.model.Appointment
+import com.sebastian.gaticitas.domain.normalizeName
 import com.sebastian.gaticitas.repository.AppointmentRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,8 +25,12 @@ class RoomAppointmentRepository(
             .observeBetween(from.toEpochSeconds(), to.toEpochSeconds())
             .map { rows -> rows.map { it.toDomain() } }
 
-    override fun getAppointmentsByClientName(name: String): Flow<List<Appointment>> =
-        appointmentDao.observeByClientName(name).map { rows -> rows.map { it.toDomain() } }
+    // Matching is done in memory with normalizeName so accents and case are ignored. SQLite's LIKE
+    // cannot do that, and a normalized column would need a schema migration for a few hundred rows.
+    override fun getAppointmentsByClientName(name: String): Flow<List<Appointment>> {
+        val wanted = normalizeName(name)
+        return getAppointments().map { list -> list.filter { normalizeName(it.client.name).contains(wanted) } }
+    }
 
     override suspend fun getAppointmentById(id: Long): Appointment? = appointmentDao.findById(id)?.toDomain()
 
