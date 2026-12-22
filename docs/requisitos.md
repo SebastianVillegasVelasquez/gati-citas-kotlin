@@ -33,6 +33,9 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RF-15** Recordatorio 30 minutos antes de cada cita.
 - **RF-16** Al editar, mover o cancelar una cita, sus recordatorios se actualizan o se cancelan.
 - **RF-17** Las citas canceladas o completadas no generan recordatorios.
+- **RF-18** El resumen llega también los días sin citas ("Hoy no tienes citas"), para que su ausencia signifique que algo falla. (Confirmado el 2026-12-22)
+- **RF-19** Los avisos muestran el nombre de la clienta también en la pantalla bloqueada. (Confirmado el 2026-12-22)
+- **RF-20** Si un aviso no pudo salir a su hora (teléfono apagado), sale al recuperarse solo si sigue siendo útil: la cita no ha empezado, o el resumen es de hoy. **[Suposición]**
 
 ## No funcionales
 - **RNF-01** Funciona sin internet. No hay servidor ni cuentas.
@@ -46,4 +49,4 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 ## Pendientes
 - Versión de Android y modelo del Xiaomi (define permisos de alarma exacta y guía de "inicio automático"). Se verifica cuando se tenga el aparato.
 - Confirmar con la usuaria: RF-06, RF-09, el umbral de RF-11 y la hora de RF-13.
-- Verificar en developer.android.com las restricciones vigentes de alarmas y notificaciones antes de implementar RF-13 a RF-15.
+- Probar los recordatorios en el Xiaomi real, con la app cerrada y tras reiniciar (ver `docs/adr/001-reminder-alarms.md`).
