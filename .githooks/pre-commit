@@ -1,0 +1,6 @@
+#!/bin/sh
+echo "pre-commit: running spotlessCheck..."
+./gradlew spotlessCheck -q || {
+  echo "Formatting violations found. Run: .\\gradlew.bat spotlessApply"
+  exit 1
+}

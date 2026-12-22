@@ -4,5 +4,5 @@ enum class AppointmentStatus {
     PENDING,
     COMPLETED,
     CANCELLED,
-    CONFIRMED
+    CONFIRMED,
 }
