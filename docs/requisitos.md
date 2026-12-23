@@ -22,6 +22,9 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RF-08** Una cita pasada **no** cambia de estado sola. Solo la usuaria la marca como completada o cancelada (porque pudo cancelarla ella o la clienta).
 - **RF-09** Las citas pasadas sin marcar se muestran como "pendientes de revisar" para que no se pierdan. **[Suposición]**
 
+### Contacto
+- **RF-21** Desde el detalle de una cita con teléfono, llamar o abrir el chat de WhatsApp de la clienta. Los celulares de 10 dígitos se toman como de Colombia (+57). **[Suposición]**
+
 ### Avisos de choques
 - **RF-10** Al guardar una cita, si se solapa con otra, la app lo avisa.
 - **RF-11** Si queda muy cerca de otra (menos de 15 min entre el fin de una y el inicio de otra), la app lo avisa. El umbral de 15 min es una **[Suposición]**.

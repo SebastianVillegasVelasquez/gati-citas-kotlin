@@ -1,7 +1,10 @@
 package com.sebastian.gaticitas.ui.detail
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +42,7 @@ import com.sebastian.gaticitas.domain.DetailPrimaryAction
 import com.sebastian.gaticitas.domain.detailPrimaryAction
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
+import com.sebastian.gaticitas.domain.whatsAppNumber
 import com.sebastian.gaticitas.ui.UndoAction
 import com.sebastian.gaticitas.ui.components.DeleteDialog
 import com.sebastian.gaticitas.ui.components.SelectionChip
@@ -73,6 +77,7 @@ fun AppointmentDetailRoute(
                 onBack = onBack,
                 onEdit = { onEdit(current.appointment.id) },
                 onCall = { phone -> context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))) },
+                onWhatsApp = { number -> context.openWhatsApp(number) },
                 onChangeStatus = { status -> viewModel.changeStatus(status, onFinished) },
                 onSetPendingOrConfirmed = { status -> viewModel.changeStatus(status) },
                 onDelete = { viewModel.delete(onFinished) },
@@ -87,6 +92,7 @@ fun AppointmentDetailScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onCall: (String) -> Unit,
+    onWhatsApp: (String) -> Unit,
     onChangeStatus: (AppointmentStatus) -> Unit,
     onSetPendingOrConfirmed: (AppointmentStatus) -> Unit,
     onDelete: () -> Unit,
@@ -136,13 +142,8 @@ fun AppointmentDetailScreen(
                     icon = R.drawable.ic_phone,
                     title = phone,
                     subtitle = stringResource(R.string.detail_phone_label),
-                    trailing = {
-                        OutlinedButton(
-                            onClick = { onCall(phone) },
-                            modifier = Modifier.heightIn(min = Dimen.touchMin),
-                        ) { Text(text = stringResource(R.string.detail_call), style = MaterialTheme.typography.labelLarge) }
-                    },
                 )
+                ContactButtons(phone, onCall, onWhatsApp)
             }
             Text(
                 text = stringResource(R.string.detail_status_label),
@@ -201,7 +202,6 @@ private fun InfoRow(
     icon: Int,
     title: String,
     subtitle: String,
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -222,8 +222,34 @@ private fun InfoRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (trailing != null) trailing()
         }
+    }
+}
+
+// Below the number instead of beside it, so large system fonts never squeeze the buttons.
+@Composable
+private fun ContactButtons(
+    phone: String,
+    onCall: (String) -> Unit,
+    onWhatsApp: (String) -> Unit,
+) {
+    val modifier = Modifier.fillMaxWidth().heightIn(min = Dimen.touchPrimary)
+    OutlinedButton(onClick = { onCall(phone) }, modifier = modifier) {
+        Text(text = stringResource(R.string.detail_call), style = MaterialTheme.typography.labelLarge)
+    }
+    whatsAppNumber(phone)?.let { number ->
+        OutlinedButton(onClick = { onWhatsApp(number) }, modifier = modifier) {
+            Text(text = stringResource(R.string.detail_whatsapp), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+// wa.me opens WhatsApp, or the browser when it is not installed. No permission is needed.
+private fun Context.openWhatsApp(number: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$number")))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.detail_whatsapp_unavailable, Toast.LENGTH_LONG).show()
     }
 }
 
