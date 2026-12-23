@@ -28,8 +28,8 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // R8 limited to library packages made the app crash on launch (IllegalAccessError).
+                enable = false
             }
         }
     }
