@@ -10,7 +10,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-8E3B59?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-8E3B59)
 ![Min SDK](https://img.shields.io/badge/minSdk-26-2F6B55)
-![Status](https://img.shields.io/badge/status-in_development-7D4E1E)
+![Status](https://img.shields.io/badge/status-stage_1_beta-2F6B55)
 
 <img src="docs/assets/hero.png" alt="Design mockups of three GatiCitas screens: the day's agenda, a new appointment with an overlap notice, and a finished day">
 
@@ -28,8 +28,14 @@ The name joins *gatito* (kitten) and *citas* (appointments).
 
 ## What it does
 
+The stage 1 beta is complete.
+
+
 - **Shows what's next.** The upcoming appointment sits at the top of the day, and it's the only card with cat ears.
 - **Books quickly.** Who, what and when, with a free time already suggested.
+- **Remembers returning clients.** Picking a name fills in her phone, last service and duration.
+- **Shows the free hours.** The gaps between appointments, for today or any day ahead. There are no fixed working hours.
+- **Gets in touch.** Call a client or open her WhatsApp chat from the appointment.
 - **Points out overlaps without blocking them.** It says who the clash is with, then lets her decide.
 - **Reminds her in time.** A morning summary, then a notice 1 hour and 30 minutes before each appointment.
 - **Asks instead of assuming.** A past appointment is never marked as done automatically.
@@ -131,9 +137,12 @@ Written in Spanish.
 - [x] Daily agenda
 - [x] Create and edit appointments
 - [x] Details, search and settings
-- [x] Reminders, checked on an emulator
-- [ ] Reminders, checked on the real Xiaomi
-- [ ] Backup policy and signed release build
+- [x] Reminders, checked on an emulator and on a real Xiaomi with the app closed
+- [x] Returning clients, free hours and WhatsApp contact
+- [x] Backup policy: Android backup stays on
+- [x] **Stage 1 beta complete**
+- [ ] Reminders after a reboot of the Xiaomi
+- [ ] Restoring a backup
 - [ ] Motion and accessibility pass
 - [ ] Retire the paper notebook
 
