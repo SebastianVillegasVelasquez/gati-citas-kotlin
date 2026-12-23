@@ -54,6 +54,8 @@
     <string name="detail_edit">Editar cita</string>
     <string name="detail_delete">Eliminar cita</string>
     <string name="detail_call">Llamar</string>
+    <string name="detail_whatsapp">Escribir por WhatsApp</string>
+    <string name="detail_whatsapp_unavailable">No se pudo abrir WhatsApp</string>
     <string name="detail_phone_label">Teléfono</string>
     <string name="detail_status_label">Estado</string>
     <string name="detail_mark_completed">Marcar completada</string>

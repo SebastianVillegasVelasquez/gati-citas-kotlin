@@ -22,6 +22,9 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RF-08** Una cita pasada **no** cambia de estado sola. Solo la usuaria la marca como completada o cancelada (porque pudo cancelarla ella o la clienta).
 - **RF-09** Las citas pasadas sin marcar se muestran como "pendientes de revisar" para que no se pierdan. **[Suposición]**
 
+### Contacto
+- **RF-21** Desde el detalle de una cita con teléfono, llamar o abrir el chat de WhatsApp de la clienta. Los celulares de 10 dígitos se toman como de Colombia (+57). **[Suposición]**
+
 ### Avisos de choques
 - **RF-10** Al guardar una cita, si se solapa con otra, la app lo avisa.
 - **RF-11** Si queda muy cerca de otra (menos de 15 min entre el fin de una y el inicio de otra), la app lo avisa. El umbral de 15 min es una **[Suposición]**.
@@ -43,7 +46,7 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RNF-03** Los recordatorios se disparan a su hora aunque la app esté cerrada o el sistema haya terminado su proceso, y siguen vigentes tras reiniciar el teléfono. Reformula el "la app no puede morir en segundo plano", que Android no garantiza.
 - **RNF-04** Debe funcionar en el Xiaomi de la usuaria. Pendiente: verificar la versión de Android en el aparato (ver Pendientes).
 - **RNF-05** Accesibilidad: texto grande, buen contraste, botones de al menos 48 dp, y crear una cita en 3 pasos o menos.
-- **RNF-06** Privacidad: los datos de las clientas viven solo en el teléfono. La copia de seguridad en la nube se desactiva hasta decidirlo. **[Suposición]**
+- **RNF-06** Privacidad: la app no envía datos a ningún servidor propio. La copia de seguridad de Android queda activa, así que las citas pueden guardarse en la cuenta de Google de la usuaria, para no perder la agenda si pierde el teléfono. (Decidido el 2026-12-22; la restauración falta por probar.)
 - **RNF-07** Permisos mínimos: solo los necesarios para notificaciones y alarmas.
 
 ## Pendientes
