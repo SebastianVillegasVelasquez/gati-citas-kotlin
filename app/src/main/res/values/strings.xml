@@ -17,6 +17,9 @@
     <string name="free_slots_show">Ver horas libres</string>
     <string name="free_slots_hide">Ocultar horas libres</string>
     <string name="free_slots_none">No quedan horas libres</string>
+    <string name="free_slots_all_day">Todo el día libre</string>
+    <string name="free_slots_from">Desde %1$s</string>
+    <string name="free_slots_until">Hasta %1$s</string>
 
     <string name="empty_title">Día libre</string>
     <string name="empty_body_today">Todavía no hay citas para hoy</string>

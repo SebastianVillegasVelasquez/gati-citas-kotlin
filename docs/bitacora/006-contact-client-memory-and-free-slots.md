@@ -22,8 +22,9 @@ Antes comprobamos en el Redmi 12 que un aviso llega con la app cerrada.
   pantalla (al girar el teléfono, por ejemplo).
 
 ## Riesgos o deuda
-- Suposiciones sin confirmar: indicativo +57, jornada de 8:00 a 20:00 y hueco mínimo de 30 min.
-- La jornada es fija en el código; si no le sirve, habrá que llevarla a Ajustes.
+- Suposiciones sin confirmar: indicativo +57 y hueco mínimo de 30 min.
+- Primero supusimos una jornada de 8:00 a 20:00. Ella es independiente y no la tiene, así que se quitó.
+  Lección: confirmar las reglas de negocio antes de fijarlas en el código.
 - Sin pruebas de interfaz. Falta probar las tres en el teléfono.
 
 ## Qué repasar

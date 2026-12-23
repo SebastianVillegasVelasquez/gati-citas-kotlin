@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.sebastian.gaticitas.R
 import com.sebastian.gaticitas.domain.FreeSlot
+import com.sebastian.gaticitas.ui.format.formatTime
 import com.sebastian.gaticitas.ui.format.formatTimeRange
 import com.sebastian.gaticitas.ui.theme.Dimen
+import java.time.LocalTime
 
 /** Closed by default so the appointments stay first on screen. */
 @Composable
@@ -46,10 +48,24 @@ fun FreeSlotsSection(slots: List<FreeSlot>) {
                         Text(text = stringResource(R.string.free_slots_none), style = MaterialTheme.typography.bodyLarge)
                     }
                     slots.forEach {
-                        Text(text = formatTimeRange(it.start, it.end), style = MaterialTheme.typography.bodyLarge)
+                        Text(text = slotText(it), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun slotText(slot: FreeSlot): String {
+    val (start, end) = slot
+    return when {
+        start != null && end != null -> formatTimeRange(start, end)
+        start != null -> stringResource(R.string.free_slots_from, withArticle(start))
+        end != null -> stringResource(R.string.free_slots_until, withArticle(end))
+        else -> stringResource(R.string.free_slots_all_day)
+    }
+}
+
+// Spanish uses "la" only for one o'clock.
+private fun withArticle(time: LocalTime): String = (if (time.hour % 12 == 1) "la " else "las ") + formatTime(time)

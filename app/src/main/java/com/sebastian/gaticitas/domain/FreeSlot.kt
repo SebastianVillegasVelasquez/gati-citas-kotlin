@@ -7,17 +7,16 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
+/** A null [start] means free since the day began; a null [end], free for the rest of it. */
 data class FreeSlot(
-    val start: LocalTime,
-    val end: LocalTime,
+    val start: LocalTime?,
+    val end: LocalTime?,
 )
 
-private val DAY_START: LocalTime = LocalTime.of(8, 0)
-private val DAY_END: LocalTime = LocalTime.of(20, 0)
 private val MIN_SLOT: Duration = Duration.ofMinutes(30)
 
 /**
- * Gaps in the working day, keeping the minimum gap around each appointment so that
+ * Gaps between appointments (there are no working hours), keeping the minimum gap around each appointment so that
  * booking inside one raises no conflict notice. Past days have none.
  */
 fun freeSlots(
@@ -27,14 +26,19 @@ fun freeSlots(
 ): List<FreeSlot> {
     if (date < now.toLocalDate()) return emptyList()
     val gap = AppointmentConflictDetector.DEFAULT_MIN_GAP
-    val dayEnd = date.atTime(DAY_END)
-    var cursor = date.atTime(DAY_START)
-    if (date == now.toLocalDate()) cursor = maxOf(cursor, date.atTime(SlotSuggester.earliestStart(date, now)))
+    val dayStart = date.atStartOfDay()
+    val dayEnd = date.plusDays(1).atStartOfDay()
+    var cursor = if (date == now.toLocalDate()) date.atTime(SlotSuggester.earliestStart(date, now)) else dayStart
 
     val slots = mutableListOf<FreeSlot>()
 
     fun addSlotUntil(end: LocalDateTime) {
-        if (Duration.between(cursor, end) >= MIN_SLOT) slots += FreeSlot(cursor.toLocalTime(), end.toLocalTime())
+        if (Duration.between(cursor, end) < MIN_SLOT) return
+        slots +=
+            FreeSlot(
+                start = cursor.takeIf { it > dayStart }?.toLocalTime(),
+                end = end.takeIf { it < dayEnd }?.toLocalTime(),
+            )
     }
 
     appointments

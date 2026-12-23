@@ -24,3 +24,6 @@ captures/
 google-services.json
 Thumbs.db
 CLAUDE.md
+
+# Signed release output
+/app/release/
