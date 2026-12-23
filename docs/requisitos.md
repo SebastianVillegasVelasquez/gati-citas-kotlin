@@ -25,6 +25,9 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RF-08** Una cita pasada **no** cambia de estado sola. Solo la usuaria la marca como completada o cancelada (porque pudo cancelarla ella o la clienta).
 - **RF-09** Las citas pasadas sin marcar se muestran como "pendientes de revisar" para que no se pierdan. **[Suposición]**
 
+### Horas libres
+- **RF-23** En el día de hoy y en los futuros, ver los huecos libres de 30 minutos o más entre las 8:00 y las 20:00, dejando 15 minutos entre citas. La jornada y el mínimo son **[Suposición]**.
+
 ### Contacto
 - **RF-21** Desde el detalle de una cita con teléfono, llamar o abrir el chat de WhatsApp de la clienta. Los celulares de 10 dígitos se toman como de Colombia (+57). **[Suposición]**
 

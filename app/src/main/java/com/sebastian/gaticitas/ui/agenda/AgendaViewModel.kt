@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sebastian.gaticitas.GatiCitasApp
 import com.sebastian.gaticitas.domain.Agenda
 import com.sebastian.gaticitas.domain.AgendaBuilder
+import com.sebastian.gaticitas.domain.FreeSlot
+import com.sebastian.gaticitas.domain.freeSlots
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
 import com.sebastian.gaticitas.repository.AppointmentRepository
@@ -39,6 +41,7 @@ data class AgendaUiState(
     val agenda: Agenda = Agenda.EMPTY,
     val appointmentCount: Int = 0,
     val toReview: List<Appointment> = emptyList(),
+    val freeSlots: List<FreeSlot> = emptyList(),
     val showingReviewList: Boolean = false,
     val undo: UndoAction? = null,
 ) {
@@ -113,6 +116,7 @@ class AgendaViewModel(
                     agenda = AgendaBuilder.build(src.day, now, isToday = date == now.toLocalDate()),
                     appointmentCount = src.day.count { it.status != AppointmentStatus.CANCELLED },
                     toReview = toReview,
+                    freeSlots = freeSlots(date, now, src.day),
                     showingReviewList = reviewRequested && toReview.isNotEmpty(),
                     undo = pendingUndo,
                 )

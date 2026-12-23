@@ -14,6 +14,10 @@
     <string name="agenda_pick_date_confirm">Ver ese día</string>
     <string name="agenda_pick_date_dismiss">Volver</string>
 
+    <string name="free_slots_show">Ver horas libres</string>
+    <string name="free_slots_hide">Ocultar horas libres</string>
+    <string name="free_slots_none">No quedan horas libres</string>
+
     <string name="empty_title">Día libre</string>
     <string name="empty_body_today">Todavía no hay citas para hoy</string>
     <string name="empty_body_tomorrow">Todavía no hay citas para mañana</string>

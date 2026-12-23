@@ -57,6 +57,7 @@ import com.sebastian.gaticitas.ui.UndoKind
 import com.sebastian.gaticitas.ui.components.AppointmentCard
 import com.sebastian.gaticitas.ui.components.CatMessage
 import com.sebastian.gaticitas.ui.components.DatePickerDialogFor
+import com.sebastian.gaticitas.ui.components.FreeSlotsSection
 import com.sebastian.gaticitas.ui.components.NextAppointmentCard
 import com.sebastian.gaticitas.ui.components.ReviewCard
 import com.sebastian.gaticitas.ui.components.ReviewStrip
@@ -208,6 +209,9 @@ private fun DayScreen(
             verticalArrangement = Arrangement.spacedBy(Dimen.space3),
         ) {
             item(key = "header") { AgendaHeader(state, onSearch, onSettings) }
+            if (state.loadState == LoadState.READY && state.date >= state.today) {
+                item(key = "free-slots") { FreeSlotsSection(state.freeSlots) }
+            }
             when (state.loadState) {
                 LoadState.LOADING -> loadingItems()
                 LoadState.ERROR -> item(key = "error") { ErrorMessage(onRetry) }
