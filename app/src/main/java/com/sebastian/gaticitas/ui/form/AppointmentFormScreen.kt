@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebastian.gaticitas.R
 import com.sebastian.gaticitas.domain.ConflictNotice
-import com.sebastian.gaticitas.domain.model.Client
+import com.sebastian.gaticitas.domain.KnownClient
 import com.sebastian.gaticitas.ui.components.DatePickerDialogFor
 import com.sebastian.gaticitas.ui.components.SelectionChip
 import com.sebastian.gaticitas.ui.components.TimePickerDialogFor
@@ -284,21 +284,26 @@ private fun FormTopBar(
 
 @Composable
 private fun ClientSuggestions(
-    suggestions: List<Client>,
-    onChoose: (Client) -> Unit,
+    suggestions: List<KnownClient>,
+    onChoose: (KnownClient) -> Unit,
 ) {
-    suggestions.forEach { client ->
+    suggestions.forEach { known ->
         Surface(
-            onClick = { onChoose(client) },
+            onClick = { onChoose(known) },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimen.touchMin),
             shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
-            Text(
-                text = client.name,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = Dimen.space4, vertical = Dimen.space3),
-            )
+            Column(modifier = Modifier.padding(horizontal = Dimen.space4, vertical = Dimen.space3)) {
+                Text(text = known.client.name, style = MaterialTheme.typography.bodyMedium)
+                known.lastVisit?.let {
+                    Text(
+                        text = stringResource(R.string.form_last_service, it.service, formatShortDate(it.startDateTime.toLocalDate())),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
