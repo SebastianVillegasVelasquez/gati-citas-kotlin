@@ -73,6 +73,7 @@
     <string name="form_client">Clienta</string>
     <string name="form_name_hint">Nombre</string>
     <string name="form_name_error">Escribe el nombre de la clienta</string>
+    <string name="form_last_service">Última vez: %1$s, %2$s</string>
     <string name="form_service">Servicio</string>
     <string name="form_service_other_hint">¿Qué servicio es?</string>
     <string name="form_service_error">Elige el servicio</string>

@@ -18,6 +18,9 @@ olvidan cuando una clienta cambia la hora o hay muchas citas en el día.
 - **RF-06** Teléfono de la clienta: opcional. **[Suposición]**
 - **RF-07** Sin precio: la app no registra dinero en la etapa 1.
 
+### Clientas
+- **RF-22** Al escribir el nombre, sugerir clientas ya registradas con su último servicio. Al elegir una, completar su teléfono y repetir ese servicio y su duración, sin reemplazar un servicio ya elegido.
+
 ### Estado
 - **RF-08** Una cita pasada **no** cambia de estado sola. Solo la usuaria la marca como completada o cancelada (porque pudo cancelarla ella o la clienta).
 - **RF-09** Las citas pasadas sin marcar se muestran como "pendientes de revisar" para que no se pierdan. **[Suposición]**

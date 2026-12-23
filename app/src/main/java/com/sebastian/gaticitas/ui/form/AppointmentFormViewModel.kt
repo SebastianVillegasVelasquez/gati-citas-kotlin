@@ -9,8 +9,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sebastian.gaticitas.GatiCitasApp
 import com.sebastian.gaticitas.domain.AppointmentConflictDetector
 import com.sebastian.gaticitas.domain.ConflictNotice
+import com.sebastian.gaticitas.domain.KnownClient
 import com.sebastian.gaticitas.domain.SlotSuggester
 import com.sebastian.gaticitas.domain.conflictNotice
+import com.sebastian.gaticitas.domain.knownClients
 import com.sebastian.gaticitas.domain.model.Appointment
 import com.sebastian.gaticitas.domain.model.AppointmentStatus
 import com.sebastian.gaticitas.domain.model.Client
@@ -33,6 +35,20 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+
+private fun FormFields.withService(appointment: Appointment): FormFields {
+    val preset = ServicePreset.entries.firstOrNull { it.stored == appointment.service.lowercase() }
+    val standardDuration = appointment.durationMinutes in DURATION_PRESETS
+    return copy(
+        preset = preset,
+        otherService = preset == null,
+        customService = if (preset == null) appointment.service else "",
+        serviceError = false,
+        durationMinutes = appointment.durationMinutes,
+        otherDuration = !standardDuration,
+        customDurationText = if (standardDuration) "" else appointment.durationMinutes.toString(),
+    )
+}
 
 /** Services with a chip. What is stored is free text, so "Otro" can hold anything. */
 enum class ServicePreset(
@@ -78,7 +94,7 @@ data class FormUiState(
     val fields: FormFields,
     val time: LocalTime,
     val suggestedTimes: List<LocalTime>,
-    val clientSuggestions: List<Client>,
+    val clientSuggestions: List<KnownClient>,
     val notice: ConflictNotice?,
     val today: LocalDate,
 )
@@ -96,7 +112,7 @@ class AppointmentFormViewModel(
     private val isEditing = appointmentId != NEW_ID
 
     private val clients =
-        repository.getAppointments().map { list -> list.map { it.client }.distinctBy { it.id } }
+        repository.getAppointments().map { list -> knownClients(list.filterNot { it.id == appointmentId }) }
 
     private val dayAppointments =
         fields
@@ -106,8 +122,8 @@ class AppointmentFormViewModel(
             .map { list -> list.filterNot { it.id == appointmentId } }
 
     val uiState: StateFlow<FormUiState> =
-        combine(fields, dayAppointments, clients) { current, day, knownClients ->
-            build(current, day, knownClients)
+        combine(fields, dayAppointments, clients) { current, day, known ->
+            build(current, day, known)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), build(fields.value, emptyList(), emptyList()))
 
     init {
@@ -119,7 +135,7 @@ class AppointmentFormViewModel(
     private fun build(
         current: FormFields,
         day: List<Appointment>,
-        knownClients: List<Client>,
+        known: List<KnownClient>,
     ): FormUiState {
         val slots = SlotSuggester.suggest(current.date, now, current.effectiveDuration, day)
         val time = current.time ?: slots.firstOrNull() ?: SlotSuggester.earliestStart(current.date, now)
@@ -134,7 +150,7 @@ class AppointmentFormViewModel(
         val typed = normalizeName(current.name)
         val suggestions =
             if (current.chosenClient == null && typed.length >= MIN_CHARS_FOR_SUGGESTIONS) {
-                knownClients.filter { normalizeName(it.name).contains(typed) }.take(MAX_SUGGESTIONS)
+                known.filter { normalizeName(it.client.name).contains(typed) }.take(MAX_SUGGESTIONS)
             } else {
                 emptyList()
             }
@@ -151,23 +167,15 @@ class AppointmentFormViewModel(
 
     private fun populate(appointment: Appointment) {
         original = appointment
-        val preset = ServicePreset.entries.firstOrNull { it.stored == appointment.service.lowercase() }
-        val standardDuration = appointment.durationMinutes in DURATION_PRESETS
         fields.value =
             FormFields(
                 date = appointment.startDateTime.toLocalDate(),
                 name = appointment.client.name,
                 chosenClient = appointment.client,
-                preset = preset,
-                otherService = preset == null,
-                customService = if (preset == null) appointment.service else "",
                 time = appointment.startDateTime.toLocalTime(),
-                durationMinutes = appointment.durationMinutes,
-                otherDuration = !standardDuration,
-                customDurationText = if (standardDuration) "" else appointment.durationMinutes.toString(),
                 phone = appointment.client.phone.orEmpty(),
                 phoneVisible = appointment.client.phone != null,
-            )
+            ).withService(appointment)
     }
 
     /** A new-appointment draft survives leaving the screen, but starts on the day being viewed if still untouched. */
@@ -184,15 +192,20 @@ class AppointmentFormViewModel(
             it.copy(name = text, chosenClient = keepChosen, nameError = false)
         }
 
-    fun chooseClient(client: Client) =
+    /** Also repeats her last service and duration, unless a service was already picked. */
+    fun chooseClient(known: KnownClient) =
         fields.update {
-            it.copy(
-                name = client.name,
-                chosenClient = client,
-                phone = client.phone.orEmpty(),
-                phoneVisible = client.phone != null || it.phoneVisible,
-                nameError = false,
-            )
+            val client = known.client
+            val filled =
+                it.copy(
+                    name = client.name,
+                    chosenClient = client,
+                    phone = client.phone ?: it.phone,
+                    phoneVisible = client.phone != null || it.phoneVisible,
+                    nameError = false,
+                )
+            val lastVisit = known.lastVisit
+            if (lastVisit == null || it.preset != null || it.otherService) filled else filled.withService(lastVisit)
         }
 
     fun selectPreset(preset: ServicePreset) = fields.update { it.copy(preset = preset, otherService = false, serviceError = false) }
